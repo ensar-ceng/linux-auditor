@@ -42,6 +42,17 @@ def is_unusual_location(path):
             return False
     return True
 
+def find_hidden_roots(passwd_path="/etc/passwd"):
+    hidden_roots = []
+    try:
+        with open(passwd_path, "r") as f:
+            for line in f:
+                parts = line.strip().split(":")
+                if len(parts) > 2 and parts[2] == "0" and parts[0] != "root":
+                    hidden_roots.append(parts[0])
+    except FileNotFoundError:
+        print(f"File {passwd_path} not found.")
+    return hidden_roots
     
 
 if __name__ == "__main__":
@@ -73,4 +84,13 @@ if __name__ == "__main__":
                     print(file)
         else:
             print("\nNo SUID files found.")
+
+    if not args.only_suid and not args.only_writable:
+        hidden_roots = find_hidden_roots()
+        if hidden_roots:
+            print("\nHidden root accounts found:")
+            for user in hidden_roots:
+                print(user)
+        else:
+            print("\nNo hidden root accounts found.")
             
